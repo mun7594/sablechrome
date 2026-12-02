@@ -845,6 +845,7 @@ html.is-loading { overflow: hidden; }
   display: flex; flex-direction: column; align-items: flex-start;
 }
 .pricing__readout { color: var(--copper); margin-bottom: 1.4rem; }
+.pricing__wheelhint { color: var(--mute-on-ink); }
 .pricing__label { color: var(--mute-on-ink); }
 .pricing__total { font-size: clamp(3rem, 6vw, 5.2rem); line-height: 1; margin-top: 0.7rem; }
 .pricing__save { color: var(--copper); margin-top: 1rem; }
@@ -917,6 +918,10 @@ html.is-loading { overflow: hidden; }
   transition: transform 0.8s var(--ease);
 }
 .fcard__inner.is-flipped { transform: rotateY(180deg); }
+/* Hover devices flip on hover (and keyboard focus); touch keeps click-to-flip. */
+@media (hover: hover) {
+  .fcard__inner:hover, .fcard__inner:focus-visible { transform: rotateY(180deg); }
+}
 .fcard__face {
   position: absolute; inset: 0;
   -webkit-backface-visibility: hidden; backface-visibility: hidden;

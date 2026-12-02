@@ -372,7 +372,9 @@
   }
 
   /* --------------------------------------------------------- FAQ flip cards */
+  /* Hover devices flip via CSS :hover/:focus-visible; click toggle serves touch. */
   function initFlip() {
+    if (!window.matchMedia('(hover: none)').matches) return;
     $$('.fcard__inner').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var flipped = btn.classList.toggle('is-flipped');
@@ -436,6 +438,28 @@
       shown.v = estimate(parseInt(slider.value, 10) || 1);
       render(shown.v);
       slider.addEventListener('input', update);
+
+      /* Mouse wheel over the block steps the slider. At either end the
+         event is left alone so the page scrolls on past; stopPropagation
+         keeps Lenis from smooth-scrolling the steps we consume. */
+      var acc = 0, lock = 0;
+      root.addEventListener('wheel', function (e) {
+        var n = parseInt(slider.value, 10) || 1;
+        var dir = e.deltaY > 0 ? 1 : -1;
+        if (n + dir < 1 || n + dir > max) { acc = 0; return; }
+        e.preventDefault();
+        e.stopPropagation();
+        var now = Date.now();
+        if (now < lock) return;
+        acc += e.deltaY;
+        if (Math.abs(acc) >= 60) {
+          slider.value = String(n + (acc > 0 ? 1 : -1));
+          update();
+          acc = 0;
+          lock = now + 420;
+        }
+      }, { passive: false });
+
       update();
     });
   }
@@ -698,11 +722,14 @@
       cards.forEach(function (card, i) {
         card.style.position = 'sticky';
         card.style.top = (11 + i * 1.6) + 'vh';
+        /* Later cards always paint above earlier ones; cards stay fully
+           opaque so nothing reads through the one on top. */
+        card.style.zIndex = String(i + 1);
         gsap.set(card, { transformOrigin: 'center top' });
 
         if (i < cards.length - 1) {
           gsap.to(card, {
-            scale: 0.93, opacity: 0.45, ease: 'none',
+            scale: 0.93, ease: 'none',
             scrollTrigger: {
               trigger: cards[i + 1], start: 'top bottom', end: 'top top', scrub: true
             }
